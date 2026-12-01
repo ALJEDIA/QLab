@@ -120,6 +120,25 @@ details.card summary{margin-bottom:6px}
 .rl{display:inline-block;margin-left:6px;color:var(--orange)}.step.on .rl{color:#ffd2a8}
 body.ending .foot{display:none}
 .dhead{margin:0 0 8px;font-size:14px;font-weight:700;color:#ffd2a8}.host .dhead{font-size:20px}
+.psteps{display:flex;gap:6px;overflow-x:auto;margin:-6px 0 14px;padding-bottom:4px;scrollbar-width:none}
+.psteps .step{flex:0 0 auto;font-size:12px;padding:4px 10px;cursor:default}
+.aim{margin:2px 0 0;font-size:18px;font-weight:700}.host .aim{font-size:28px}
+.intro p{margin:0 0 8px;font-size:17px}.host .intro p{font-size:24px}
+.hk .hkt{margin:0 0 12px;font-weight:700;font-size:15px;color:#ffd2a8}
+.hkg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hkc{background:rgba(255,255,255,.06);border-radius:12px;padding:12px;text-align:center}
+.hky{font-weight:800;font-size:15px;opacity:.85}.hkn{font-size:40px;font-weight:800;color:var(--orange);line-height:1.15}.hkn span{font-size:16px;color:#fff}
+.hko{font-size:13px;margin-top:4px}.hkr{display:inline-block;margin-top:8px;font-size:12px;font-weight:700;background:var(--orange);color:#fff;border-radius:999px;padding:2px 10px}
+.hks{margin:12px 0 0;font-size:12px;color:#ffd2a8}
+.host .hk .hkt{font-size:22px}.host .hkc{padding:20px}.host .hky{font-size:22px}.host .hkn{font-size:80px}.host .hkn span{font-size:30px}.host .hko{font-size:20px}.host .hkr{font-size:17px;padding:4px 14px}.host .hks{font-size:16px}
+.gl{display:flex;gap:12px;align-items:flex-start;margin-top:14px}.gi{font-size:30px;line-height:1}
+.path{display:flex;justify-content:space-between;position:relative;gap:4px}
+.path:before{content:"";position:absolute;top:21px;right:8%;left:8%;height:3px;background:var(--line)}
+.pn{flex:1;text-align:center;position:relative}
+.pc{width:42px;height:42px;border-radius:50%;margin:0 auto;display:grid;place-items:center;font-weight:800;background:#fff;border:3px solid var(--line);color:var(--navy);position:relative}
+.pn.on .pc{background:var(--orange);border-color:var(--orange);color:#fff}
+.pt{font-size:12px;font-weight:700;margin-top:6px}.pm{font-size:12px;color:var(--muted)}
+.host .pc{width:70px;height:70px;font-size:28px}.host .path:before{top:34px}.host .pt{font-size:22px}.host .pm{font-size:18px}.host .gi{font-size:48px}
 details .rule{border:none;padding:10px 0;margin:0}
 </style>
 </head>
@@ -173,9 +192,9 @@ if (!DEMO) {
 /* ============ المحتوى ============ */
 const STAGES = [
   { k: "lobby",    t: "الانضمام",      m: 0,     l: "" },
-  { k: "review",   t: "المراجعة",      m: 2,     l: "R" },
+  { k: "review",   t: "المراجعة",      m: 1,     l: "R" },
   { k: "overview", t: "النظرة العامة", m: 1,     l: "O" },
-  { k: "present",  t: "العرض",         m: 2,     l: "P" },
+  { k: "present",  t: "العرض",         m: 3,     l: "P" },
   { k: "practice", t: "التمرين",       m: 4,     l: "E" },
   { k: "vote",     t: "التصويت",       m: 1 / 3, l: "S" },
   { k: "crown",    t: "التلخيص",       m: 2 / 3, l: "S" },
@@ -195,9 +214,13 @@ const GROUPS = {
        hint: "اجعل سؤالك يقبل أكثر من إجابة ويستدعي الشرح. ابدأ بلماذا أو كيف أو ما الذي، وتجنّب هل وكم ومتى.",
        use: "حين تريد تفكيرًا أعمق من استرجاع المعلومة." }
 };
-const POLL_Q = "على مقياس من 1 إلى 5، ما مدى ارتياحك لطرح الأسئلة والتماس الأجوبة أثناء جلسة التدريب؟";
+const POLL_Q = "من 1 إلى 5: إلى أي مدى ترتاح لطرح أسئلة تفتح الحوار وتعمّق تفكير المتدربين في جلساتك التدريبية؟";
 const POLL_WHY = "لماذا اخترت هذا الرقم؟ (اختياري)";
-const GOAL = "أن يحدد كل منا سؤالًا قويًا واحدًا والفئة التي ينتمي إليها، ليستخدمه في جلسته التدريبية القادمة";
+const AIM = "تعزيز مهارة طرح الأسئلة القوية في التدريب.";
+const GOAL = "في نهاية الجلسة، يصوغ كلٌّ منا سؤالًا قويًا واحدًا ويحدد فئته، لاستخدامه في بيئة التدريب.";
+const INTRO = ["خمس قواعد لصياغة السؤال القوي، من مقال «أي أسئلة؟».",
+  "في كل قاعدة سؤالان عن البيانات نفسها، بمستويين مختلفين: الأول ضعيف ✗، والثاني قوي ✓، وتحتهما سبب الضعف.",
+  "والبيانات من المسح الدولي للتعليم والتعلم TALIS 2018 و2024."];
 const AGENDA = ["المراجعة", "القواعد الخمس", "التطبيق", "اختيار الأقوى"];
 const DATA_HEAD = "TALIS 2024 · معلمو المرحلة المتوسطة في السعودية";
 const HOOK_TEXT = "من كل حصة (45 دقيقة) تُصرف على ضبط الصف، مقابل 7 دقائق في متوسط OECD.";
@@ -205,7 +228,7 @@ const RULES = [
   { t: "1. نظرية التعلم التجريبي", note: "تتوقف عند استرجاع المعلومة", rows: [
     ["bad", "كم دقيقة من الحصة يستهلكها ضبط الصف في مدارسنا؟"],
     ["good", "ما الإجراء الذي ستجرّبه في حصتك القادمة لتقليص هذا الوقت؟"]] },
-  { t: "2. استحضار المشاعر", note: "تطلب معلومة لا تمس المتدرب", rows: [
+  { t: "2. استحضار المشاعر", note: "تطلب معلومة لا تمس المتدرب بشكل مباشر", rows: [
     ["bad", "ما ترتيب السعودية في وقت ضبط الصف في دورتي 2018 و2024؟"],
     ["good", "ما الذي شعرت به حين علمت أن السعودية تصدّرت الأنظمة المشاركة في وقت ضبط الصف في دورتي 2018 و2024؟"]] },
   { t: "3. الصعوبة المناسبة", note: "مصطلحات إحصائية تقصي غير المتخصص", rows: [
@@ -215,8 +238,8 @@ const RULES = [
     ["bad", "هل ترى أن هذا الوقت مرتفع؟"],
     ["good", "لماذا يستهلك ضبط الصف في مدارسنا وقتًا يفوق المتوسط الدولي؟"]] },
   { t: "5. اللغة الاحتمالية", note: "«السبب الحقيقي» يفترض إجابة واحدة صحيحة، فيُحجم المتردد", rows: [
-    ["bad", "ما السبب الحقيقي لضياع وقت الحصة في ضبط الصف؟"],
-    ["good", "ما الأسباب التي قد تفسّر ضياع وقت الحصة في ضبط الصف؟"]] }
+    ["bad", "ما السبب الحقيقي لارتفاع وقت ضبط الصف في حصصنا؟"],
+    ["good", "ما الأسباب التي قد تفسّر ارتفاع وقت ضبط الصف في حصصنا؟"]] }
 ];
 const DATA = [
   "ضبط الصف: 10.5 دقيقة، مقابل 7 دقائق في متوسط OECD.",
@@ -234,7 +257,7 @@ const CLOSE = "أي من الأسئلة القوية التي ناقشناها �
 /* ============ الحالة ============ */
 const HOST = new URLSearchParams(location.search).has("host");
 const KEYS = ["stage", "stageAt", "rule", "reveal", "participants", "poll", "why", "questions", "votes", "use"];
-const NUMS = { stage: 0, stageAt: 0, rule: 0, reveal: false };
+const NUMS = { stage: 0, stageAt: 0, rule: -1, reveal: false };
 const S = { stage: 0, stageAt: 0, rule: 0, reveal: false, participants: {}, poll: {}, why: {}, questions: {}, votes: {}, use: {} };
 const saveMe = v => { try { if (v) localStorage.setItem("lab-me", JSON.stringify(v)); else localStorage.removeItem("lab-me"); } catch (e) {} };
 let me = null; try { me = JSON.parse(localStorage.getItem("lab-me")); } catch (e) {}
@@ -266,9 +289,12 @@ function pollStats() {
 }
 
 /* ============ مكونات مشتركة ============ */
-const hookCard = () => h("div", { class: "card dark hook" },
-  h("div", { class: "num" }, "10.5", h("small", null, "دقيقة")),
-  h("div", null, h("p", { class: "dhead" }, DATA_HEAD), h("p", null, HOOK_TEXT)));
+const hookCard = () => h("div", { class: "card dark hk" },
+  h("p", { class: "hkt" }, "وقت ضبط الصف في حصة مدتها 45 دقيقة · معلمو المرحلة المتوسطة في السعودية"),
+  h("div", { class: "hkg" }, [["2018", "9.7", "6"], ["2024", "10.5", "7"]].map(([y, v, o]) => h("div", { class: "hkc" },
+    h("div", { class: "hky" }, y), h("div", { class: "hkn" }, v, h("span", null, " دقيقة")),
+    h("div", { class: "hko" }, "مقابل " + o + " دقائق في متوسط OECD"), h("div", { class: "hkr" }, "الأولى بين الأنظمة المشاركة")))),
+  h("p", { class: "hks" }, "المصدر: المسح الدولي للتعليم والتعلم TALIS 2018 و2024"));
 const MARK = { bad: ["✗", "#c0392b", "#fbeeee"], mid: ["◐", "#b7791f", "#fdf6e7"], good: ["✓", "#2e8b6e", "#eaf6f1"] };
 function ruleCard(r) {
   return h("div", { class: "card rule" }, h("h2", null, r.t),
@@ -299,6 +325,15 @@ function crownCards() {
 const welcomeCard = () => h("div", { class: "card welcome" }, h("p", { class: "wl1" }, WELCOME[0]), h("p", { class: "wl2" }, WELCOME[1]), h("p", { class: "wl3" }, WELCOME[2]));
 const thanksCard = () => h("div", { class: "card thanks" }, h("h1", null, "شكرًا لكم جميعًا"),
   THANKS.map(t => h("p", null, t)), h("p", { class: "muted ropes" }, ROPES_LINE), h("p", { class: "sig" }, "By: Dr. Abdulrhman Aljedia"));
+const PATH = [["R", "المراجعة", "دقيقة"], ["O", "النظرة العامة", "دقيقة"], ["P", "العرض", "3 دقائق"], ["E", "التمرين", "4 دقائق"], ["S", "التلخيص", "دقيقة"]];
+const goalCard = () => h("div", null,
+  h("div", { class: "card" },
+    h("p", { class: "muted", style: "margin:0" }, "الغاية"), h("p", { class: "aim" }, AIM),
+    h("div", { class: "gl" }, h("span", { class: "gi" }, "🎯"), h("div", null, h("p", { class: "muted", style: "margin:0" }, "الهدف"), h("div", { class: "goal" }, GOAL)))),
+  h("div", { class: "card" }, h("p", { class: "muted", style: "margin:0 0 10px" }, "مسار الجلسة"),
+    h("div", { class: "path" }, PATH.map(([l, t, m], i) =>
+      h("div", { class: "pn" + (i === 1 ? " on" : "") }, h("div", { class: "pc" }, l), h("div", { class: "pt" }, t), h("div", { class: "pm" }, m))))));
+const introCard = () => h("div", { class: "card intro" }, h("h2", null, "ماذا سنعرض؟"), INTRO.map(t => h("p", null, t)));
 const infoCard = () => h("div", { class: "card" }, h("h2", null, "أسئلة الإنفوجرافيك: قارنها بأسئلتكم"),
   h("ol", { style: "margin:0;padding-right:20px;font-size:17px" }, INFO_QS.map(q => h("li", null, q))));
 
@@ -347,7 +382,8 @@ function notesWall(path, title) {
 
 function partView() {
   const st = STAGES[S.stage].k;
-  const out = [h("div", { class: "top" }, h("div", { class: "brand" }, me.name, h("small", null, STAGES[S.stage].t)), pill(me.group))];
+  const out = [h("div", { class: "top" }, h("div", { class: "brand" }, me.name, h("small", null, STAGES[S.stage].t)), pill(me.group)),
+    h("div", { class: "psteps" }, STAGES.map((s2, i) => s2.l ? h("span", { class: "step" + (i === S.stage ? " on" : "") }, h("b", { class: "rl" }, s2.l), s2.t) : null))];
   if (st === "thanks") out.push(thanksCard());
   if (st === "lobby") out.push(welcomeCard(), h("div", { class: "card" }, h("h2", null, "أنت في المختبر"),
     h("p", null, "فئتك: " + gname(me.group) + ". انتظر حتى يبدأ المدرب الجلسة، وأبقِ Adobe Connect مفتوحًا للصوت.")));
@@ -358,10 +394,10 @@ function partView() {
       mine ? h("p", { class: "ok", style: "margin:12px 0 0" }, "✓ وصل تصويتك، ويمكنك تغييره") : null),
       mine ? textBox("why", POLL_WHY, "سببك باختصار…", "✓ وصل سببك") : null);
   }
-  if (st === "overview") out.push(h("div", { class: "card" }, h("p", { class: "muted" }, "هدفنا اليوم"), h("div", { class: "goal" }, GOAL)),
-    h("div", { class: "card" }, h("p", { class: "muted" }, "جدول الجلسة"), h("div", { class: "agenda" }, AGENDA.map((x, i) => h("span", null, (i + 1) + ". " + x)))));
+  if (st === "overview") out.push(goalCard());
   if (st === "present") {
     out.push(hookCard());
+    out.push(introCard());
     RULES.slice(0, S.rule + 1).forEach(r => out.push(ruleCard(r)));
   }
   if (st === "practice") {
@@ -397,7 +433,7 @@ function partView() {
 
 /* ============ واجهة المدرب ============ */
 const joinURL = () => location.origin + location.pathname;
-function goStage(i) { if (i < 0 || i >= STAGES.length) return; store.set("stage", i); store.set("stageAt", Date.now()); if (i === 3) store.set("rule", 0); }
+function goStage(i) { if (i < 0 || i >= STAGES.length) return; store.set("stage", i); store.set("stageAt", Date.now()); if (i === 3) store.set("rule", -1); }
 function hostView() {
   const st = STAGES[S.stage].k, ps = vals(S.participants);
   const out = [];
@@ -420,15 +456,14 @@ function hostView() {
     setTimeout(() => { if (window.QRCode) new QRCode(box, { text: joinURL(), width: 160, height: 160 }); }, 0);
   }
   if (st === "review") out.push(h("div", { class: "card" }, h("h2", null, POLL_Q)), pollBars(), notesWall("why", "لماذا؟"));
-  if (st === "overview") out.push(h("div", { class: "card" }, h("p", { class: "muted" }, "هدفنا اليوم"), h("div", { class: "goal" }, GOAL)),
-    h("div", { class: "card" }, h("div", { class: "agenda" }, AGENDA.map((x, i) => h("span", null, (i + 1) + ". " + x)))));
+  if (st === "overview") out.push(goalCard());
   if (st === "present") {
-    out.push(hookCard(), ruleCard(RULES[S.rule] || RULES[0]),
+    out.push(hookCard(), S.rule < 0 ? introCard() : ruleCard(RULES[S.rule]),
       h("div", { class: "controls", style: "justify-content:center" },
-        h("button", { class: "btn ghost", onclick: () => store.set("rule", Math.max(0, S.rule - 1)) }, "القاعدة السابقة"),
-        h("span", { class: "muted" }, (S.rule + 1) + " / " + RULES.length),
-        h("button", { class: "btn orange", onclick: () => store.set("rule", Math.min(RULES.length - 1, S.rule + 1)) }, "القاعدة التالية")));
-    if (S.rule <= 0) out[out.length - 1].firstChild.disabled = true;
+        h("button", { class: "btn ghost", onclick: () => store.set("rule", Math.max(-1, S.rule - 1)) }, "السابق"),
+        h("span", { class: "muted" }, S.rule < 0 ? "تمهيد" : (S.rule + 1) + " / " + RULES.length),
+        h("button", { class: "btn orange", onclick: () => store.set("rule", Math.min(RULES.length - 1, S.rule + 1)) }, S.rule < 0 ? "ابدأ القواعد" : "القاعدة التالية")));
+    if (S.rule <= -1) out[out.length - 1].firstChild.disabled = true;
     if (S.rule >= RULES.length - 1) out[out.length - 1].lastChild.disabled = true;
   }
   if (st === "practice") {
@@ -470,7 +505,7 @@ function render(force) {
   document.body.classList.toggle("host", HOST);
   document.body.classList.toggle("ending", STAGES[S.stage] && STAGES[S.stage].k === "thanks");
   if (!(S.stage >= 0 && S.stage < STAGES.length)) S.stage = 0;
-  if (!(S.rule >= 0 && S.rule < RULES.length)) S.rule = 0;
+  if (!(S.rule >= -1 && S.rule < RULES.length)) S.rule = -1;
   const demo = DEMO ? h("div", { class: "demo" }, "وضع تجريبي: التزامن يعمل بين تبويبات هذا المتصفح فقط. أضف إعدادات Firebase ليعمل على كل الأجهزة.") : null;
   if (HOST) { app.replaceChildren(...[demo, ...hostView()].filter(Boolean)); return; }
   const sig = JSON.stringify([S.stage, S.rule, S.reveal, !!me, me && S.poll[me.id], me && S.questions[me.id], me && S.why[me.id], me && S.use[me.id], editing,
@@ -480,6 +515,8 @@ function render(force) {
   const open = document.querySelector("details[open]") != null;
   app.replaceChildren(...[demo, ...(me ? partView() : [joinView()])].filter(Boolean));
   if (open) { const d = document.querySelector("details"); if (d) d.open = true; }
+  const cur = document.querySelector(".psteps .on"), bar = document.querySelector(".psteps");
+  if (cur && bar) bar.scrollLeft = cur.offsetLeft - (bar.clientWidth - cur.offsetWidth) / 2;
 }
 
 KEYS.forEach(k => store.on(k, v => {
