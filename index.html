@@ -139,6 +139,7 @@ body.ending .foot{display:none}
 .pn.on .pc{background:var(--orange);border-color:var(--orange);color:#fff}
 .pt{font-size:12px;font-weight:700;margin-top:6px}.pm{font-size:12px;color:var(--muted)}
 .host .pc{width:70px;height:70px;font-size:28px}.host .path:before{top:34px}.host .pt{font-size:22px}.host .pm{font-size:18px}.host .gi{font-size:48px}
+.task{margin:0 0 12px;font-size:18px;font-weight:800;color:#fff;border-bottom:1px solid rgba(255,255,255,.2);padding-bottom:10px}.host .task{font-size:26px}
 details .rule{border:none;padding:10px 0;margin:0}
 </style>
 </head>
@@ -219,10 +220,9 @@ const POLL_WHY = "لماذا اخترت هذا الرقم؟ (اختياري)";
 const AIM = "تعزيز مهارة طرح الأسئلة القوية في التدريب.";
 const GOAL = "في نهاية الجلسة، يصوغ كلٌّ منا سؤالًا قويًا واحدًا ويحدد فئته، لاستخدامه في بيئة التدريب.";
 const INTRO = ["خمس قواعد لصياغة السؤال القوي، من مقال «أي أسئلة؟».",
-  "في كل قاعدة سؤالان عن البيانات نفسها، بمستويين مختلفين: الأول ضعيف ✗، والثاني قوي ✓، وتحتهما سبب الضعف.",
-  "والبيانات من المسح الدولي للتعليم والتعلم TALIS 2018 و2024."];
+  "في كل قاعدة سؤالان عن البيانات نفسها، بمستويين مختلفين: الأول ضعيف ✗، والثاني قوي ✓، وتحتهما سبب الضعف."];
 const AGENDA = ["المراجعة", "القواعد الخمس", "التطبيق", "اختيار الأقوى"];
-const DATA_HEAD = "TALIS 2024 · معلمو المرحلة المتوسطة في السعودية";
+const DATA_HEAD = "TALIS 2018 و2024 · لدى معلمي المرحلة المتوسطة في السعودية · حصة مدتها 45 دقيقة";
 const HOOK_TEXT = "من كل حصة (45 دقيقة) تُصرف على ضبط الصف، مقابل 7 دقائق في متوسط OECD.";
 const RULES = [
   { t: "1. نظرية التعلم التجريبي", note: "تتوقف عند استرجاع المعلومة", rows: [
@@ -238,15 +238,18 @@ const RULES = [
     ["bad", "هل ترى أن هذا الوقت مرتفع؟"],
     ["good", "لماذا يستهلك ضبط الصف في مدارسنا وقتًا يفوق المتوسط الدولي؟"]] },
   { t: "5. اللغة الاحتمالية", note: "«السبب الحقيقي» يفترض إجابة واحدة صحيحة، فيُحجم المتردد", rows: [
-    ["bad", "ما السبب الحقيقي لارتفاع وقت ضبط الصف في حصصنا؟"],
-    ["good", "ما الأسباب التي قد تفسّر ارتفاع وقت ضبط الصف في حصصنا؟"]] }
+    ["bad", "ما السبب الحقيقي لارتفاع وقت ضبط الصف في الحصة الدراسية؟"],
+    ["good", "ما الأسباب التي قد تفسّر ارتفاع وقت ضبط الصف في الحصة الدراسية؟"]] }
 ];
 const DATA = [
-  "ضبط الصف: 10.5 دقيقة، مقابل 7 دقائق في متوسط OECD.",
-  "التدريس الفعلي: 27 دقيقة، مقابل 34 دقيقة في متوسط OECD.",
-  "كلما ارتفعت المعرفة التربوية للمعلم، زاد وقت التدريس في حصته."
+  ["ضبط الصف:", "في السعودية، ارتفع من 9.7 دقيقة (2018) إلى 10.5 دقيقة (2024)، مقابل 6 ثم 7 دقائق في متوسط OECD."],
+  ["التدريس الفعلي:", "في السعودية، تراجع من 29 دقيقة (2018) إلى 27 دقيقة (2024)، مقابل 35 ثم 34 دقيقة في متوسط OECD."],
+  ["المهام الإدارية داخل الحصة:", "في السعودية، ارتفعت من 5.5 دقائق (2018) إلى 7.3 دقائق (2024)، مقابل 3.5 ثم 4.2 دقائق في متوسط OECD."],
+  ["المعرفة التربوية:", "في السعودية، كلما ارتفعت المعرفة التربوية للمعلم، زاد وقت التدريس في حصته (مسح معرفة المعلمين TKS)."]
 ];
-const TASK = "اكتب سؤالًا قويًا من فئتك تطرحه على المعلمين في جلستك عن هذه البيانات";
+const dataList = () => h("ul", { class: "data" }, DATA.map(([b, t]) => h("li", null, h("strong", null, b), " " + t)));
+const TASK_FOR = g => "اكتب سؤالًا قويًا من فئة «" + GROUPS[g].name + "»، بناءً على هذه البيانات، تطرحه على المعلمين في جلستك.";
+const TASK_ALL = "اكتب سؤالًا قويًا من فئة مجموعتك (نظرية التعلم التجريبي، أو استحضار المشاعر، أو السؤال المفتوح)، بناءً على هذه البيانات، تطرحه على المعلمين في جلستك.";
 const INFO_QS = [
   "ما الأسباب التي تجعل ضبط الصف يستهلك جزءًا كبيرًا من وقت الحصة في مدارسنا؟",
   "لماذا تراجع وقت التدريس الفعلي داخل الحصة بين دورتي المسح؟",
@@ -290,7 +293,7 @@ function pollStats() {
 
 /* ============ مكونات مشتركة ============ */
 const hookCard = () => h("div", { class: "card dark hk" },
-  h("p", { class: "hkt" }, "وقت ضبط الصف في حصة مدتها 45 دقيقة · معلمو المرحلة المتوسطة في السعودية"),
+  h("p", { class: "hkt" }, "وقت ضبط الصف في حصة مدتها 45 دقيقة لدى معلمي المرحلة المتوسطة في السعودية"),
   h("div", { class: "hkg" }, [["2018", "9.7", "6"], ["2024", "10.5", "7"]].map(([y, v, o]) => h("div", { class: "hkc" },
     h("div", { class: "hky" }, y), h("div", { class: "hkn" }, v, h("span", null, " دقيقة")),
     h("div", { class: "hko" }, "مقابل " + o + " دقائق في متوسط OECD"), h("div", { class: "hkr" }, "الأولى بين الأنظمة المشاركة")))),
@@ -373,7 +376,7 @@ function textBox(path, label, placeholder, doneLabel) {
       store.set(path + "/" + me.id, { name: me.name, group: me.group, text, ts: (mine && mine.ts) || Date.now() });
     } }, "إرسال"));
 }
-const writeBox = () => textBox("questions", TASK, "سؤالك…", "✓ وصل سؤالك");
+const writeBox = () => textBox("questions", "اكتب سؤالك هنا", "سؤالك…", "✓ وصل سؤالك");
 function notesWall(path, title) {
   const r = vals(S[path]).filter(x => x.text);
   return h("div", null, h("div", { class: "card" }, h("h2", { style: "margin:0" }, title), h("p", { class: "muted", style: "margin:6px 0 0" }, r.length + " إجابة")),
@@ -401,8 +404,7 @@ function partView() {
     RULES.slice(0, S.rule + 1).forEach(r => out.push(ruleCard(r)));
   }
   if (st === "practice") {
-    out.push(h("div", { class: "card dark" }, h("p", { class: "dhead" }, DATA_HEAD + " · حصة مدتها 45 دقيقة"),
-      h("ul", { class: "data" }, DATA.map(d => h("li", null, d)))),
+    out.push(h("div", { class: "card dark" }, h("p", { class: "task" }, TASK_FOR(me.group)), h("p", { class: "dhead" }, DATA_HEAD), dataList()),
       h("div", { class: "card", style: "border-right:6px solid " + GROUPS[me.group].color },
         h("strong", null, "فئتك: " + gname(me.group)), h("p", { style: "margin:4px 0 0" }, GROUPS[me.group].hint)),
       writeBox(),
@@ -468,8 +470,8 @@ function hostView() {
   }
   if (st === "practice") {
     const q = vals(S.questions).filter(x => x.text);
-    out.push(h("div", { class: "card dark" }, h("p", { class: "dhead" }, DATA_HEAD + " · حصة مدتها 45 دقيقة"), h("ul", { class: "data" }, DATA.map(d => h("li", null, d))),
-        h("p", { style: "margin:8px 0 0;opacity:.85" }, TASK + " · " + q.length + " من " + ps.length + " كتبوا")),
+    out.push(h("div", { class: "card dark" }, h("p", { class: "task" }, TASK_ALL), h("p", { class: "dhead" }, DATA_HEAD), dataList(),
+        h("p", { style: "margin:8px 0 0;opacity:.85" }, q.length + " من " + ps.length + " كتبوا")),
       h("div", { class: "cols" }, ["a", "b", "c"].map(g => h("div", { class: "col" }, h("h3", { style: "color:" + GROUPS[g].color }, gname(g)),
         q.filter(x => x.group === g).map(x => h("div", { class: "note", style: "border-right:5px solid " + GROUPS[g].color }, x.text, h("small", null, x.name)))))));
   }
